@@ -31,8 +31,10 @@ Top to bottom, in the theme's colors, 13px text:
 - Of the tab's Claude Code panes, focused first, it shows the first that has a snapshot.
 - Updates when Claude Code redraws its status line (after each reply), and when focus moves.
 - Clicking a fold row opens or closes its list. Agent statuses are not shown.
-- On install, Herdr docks it as a 340px column on the right of the shown layout. The command
-  palette's **Claude session stats** also opens it as a 400px dialog, 80% of the window high.
+- It is a third tab of the workspace panel, beside Files and Changes: the tab strip's Session
+  button selects it and shows the panel, a second click hides it, and each space remembers it
+  like the other two. The command palette's **Claude session stats** also opens it as a 400px
+  dialog, 80% of the window high.
 
 ## Built from
 
@@ -47,8 +49,14 @@ Top to bottom, in the theme's colors, 13px text:
   terminals that are gone (`fs.readdir`, `fs.unlink`), skipped while that list is empty;
   `appHome()` for paths, `settings().font_family` for the hint, `theme()`, `props().bare`,
   `checking()`; `Scrollbar.vertical` from gpui-base.
-- **`mod.json`**: `place: right, size: 340` (Herdr docks it there the first time it sees the
-  folder), a dialog overlay (400 × 0.8) and the palette entry `mod.open {name: "session"}`.
+- **`mod.json`**: `place: none` (shown only where a layout puts it, like Files and Changes), a
+  dialog overlay (400 × 0.8) and the palette entry `mod.open {name: "session"}`.
+- **The panel tab**: in the layout, the block `{ "id": "session", "type": "block", "content":
+  { "mod": "session", "props": { "bare": true } } }` in the `panel-body` stack, after `changes`.
+  In a clone of `sheet-tabs` (`main.js`): `"session"` added to `enabled` when
+  `findNode(layout(), "session")` finds that block (the welcome only offers Files and Changes);
+  84 added to `panelWidths` and the session counted in `iconWidths`; and
+  `panelButton("session", "Session", "mods/session/session.svg")` after the Changes button.
 - **Snapshot contract**, `v: 1`: `terminal, session, cwd, model, version, outputStyle,
   context {used, limit}, cost {usd, sessionMs, apiMs, linesAdded, linesRemoved}, updated,
   stats {requests, prompts, compactions, tokens {input, output, cacheWrite, cacheRead},
@@ -58,17 +66,22 @@ Top to bottom, in the theme's colors, 13px text:
 
 ## Watch out
 
-- Assumes Node on the PATH and Claude Code with status line support. Installing is four steps,
+- Assumes Node on the PATH and Claude Code with status line support. Installing is five steps,
   all of them needed:
   1. Copy `mods/session/` to `~/.config/herdr-app/mods/` (on a name clash, rename as below).
   2. `herdr-app check` it.
   3. In `~/.claude/settings.json`, set `statusLine` to
      `{ "type": "command", "command": "node \"<absolute mod folder>/statusline.js\"" }`, forward
      slashes. It replaces the person's status line: if one is set, show it and ask first.
-  4. Make sure the panel is in the shown layout. Herdr docks it on the right by itself the first
-     time it sees the folder; if `layout()` has no block with `mod: "session"` (or the renamed
-     name), add `{ "type": "block", "content": { "mod": "session" }, "size": { "px": 340 } }` to the
-     root row of a personal layout (clone a shipped one with `layout.clone` first).
+  4. Put the panel in the workspace panel, never in a column of its own. If the shown layout
+     is a shipped one, clone it first: `herdr-app do layout.clone '{"name":"<shown layout>"}'`.
+     Add the layout block from Built from to its `panel-body` stack, after `changes`, and save
+     with `layout.set`. Remove any other block with `mod: "session"` (an earlier install may
+     have docked one).
+  5. Give it a tab button: `herdr-app do mod.clone '{"name":"sheet-tabs","as":"my-sheet-tabs"}'`,
+     make the `sheet-tabs` changes from Built from in the clone (and change its
+     `mods/sheet-tabs/` paths to `mods/my-sheet-tabs/`), then point the layout's `sheet-tabs`
+     block at `my-sheet-tabs`. Skip this if the layout's tab strip already has a Session button.
 - Snapshots must stay in a hidden folder: saving any other file under `mods/` reloads the mod.
 - Renaming the folder (a name clash on import): change `MOD` in `main.js`, `args.name` in
   `mod.json`, and the statusLine path. Otherwise the script writes to the new folder while the
@@ -85,4 +98,6 @@ Top to bottom, in the theme's colors, 13px text:
 - `echo '{"session_id":"x","model":{"display_name":"M"}}' | HC_TERMINAL_ID=trecipe node statusline.js`
   prints nothing and writes `.snapshots/trecipe.json` with `"v":1`; with the panel open, it is
   deleted the next time a terminal opens or closes.
+- The tab strip shows Files, Changes and Session; Session opens the panel on its tab, and a
+  second click hides it. `layout()` has no other block with `mod: "session"`.
 - After a Claude Code reply in a Herdr pane, the panel shows that session's numbers.

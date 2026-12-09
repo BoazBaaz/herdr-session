@@ -38,10 +38,14 @@ Then add the status line to `~/.claude/settings.json`, with your own home path:
 It replaces any status line you had and prints nothing; it only feeds the panel. Until it is
 set, the panel shows the exact line to add.
 
+Last, add the panel beside Files and Changes, with a tab button. That takes a copy of your
+layout and of `sheet-tabs`, as steps 4 and 5 under "Watch out" in [RECIPE.md](RECIPE.md) describe.
+Installing with your agent does this for you.
+
 ## Use
 
-Herdr docks the panel on the right when it first sees the mod. It also opens from the command
-palette: **Claude session stats**. Stats appear after Claude Code's next reply.
+The panel is a tab beside Files and Changes, toggled from the tab strip. It also opens from the
+command palette: **Claude session stats**. Stats appear after Claude Code's next reply.
 
 ## Needs
 
@@ -49,5 +53,6 @@ Herdr, Claude Code, and Node on the PATH.
 
 ## Uninstall
 
-Delete `~/.config/herdr-app/mods/session/` and remove the `statusLine` entry from
+Remove the `session` block from your layout and the Session button from your `sheet-tabs` copy,
+delete `~/.config/herdr-app/mods/session/`, and remove the `statusLine` entry from
 `~/.claude/settings.json`.
