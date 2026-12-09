@@ -47,10 +47,11 @@ function applyDelta(list, added, removed) {
 
 // Typed prompts and slash commands; not tool results or injected context.
 function isPrompt(entry) {
-  if (entry.isMeta) return false;
+  if (entry.isMeta || entry.isCompactSummary) return false;
   const content = entry.message?.content;
   if (typeof content === "string") return !content.startsWith("<") || content.startsWith("<command-name>");
-  return Array.isArray(content) && content.some(b => b.type === "text") && !content.some(b => b.type === "tool_result");
+  return Array.isArray(content) && content.some(b => b.type === "text") && !content.some(b => b.type === "tool_result")
+    && !content.some(b => b.type === "text" && b.text?.startsWith("[Request interrupted by user"));
 }
 
 function readEntry(stats, cursor, entry) {

@@ -24,6 +24,8 @@ export default class Session extends View {
       // Watching a folder that does not exist fails: make it before the first snapshot does.
       await fs.mkdir(this.snapshots, { recursive: true }).catch(error => console.log(`session: ${error}`));
       for (;;) {
+        // Uses cx every pass: it throws once this copy is closed or reloaded, ending the loop.
+        await cx.sleep(0);
         // Start watching before reading, so a write in between still wakes the next wait.
         const watch = watchFolder(this.snapshots);
         await this.refresh(cx);
@@ -67,7 +69,9 @@ export default class Session extends View {
   async prune(live) {
     const names = await fs.readdir(this.snapshots).catch(() => []);
     for (const name of names) {
-      if (name.endsWith(".json") && !live.has(name.slice(0, -".json".length))) {
+      // A .json.tmp is a write that never got renamed.
+      const terminal = name.replace(/\.json(\.tmp)?$/, "");
+      if (terminal !== name && !live.has(terminal)) {
         await fs.unlink(`${this.snapshots}/${name}`).catch(error => console.log(`session: deleting ${name} failed: ${error}`));
       }
     }
@@ -186,7 +190,7 @@ export default class Session extends View {
         .child(div().w(10).text_color(t.dim).child(open ? "▾" : "▸"))
         .child(div().flex_1().min_w(0).truncate().text_color(t.muted).child(label))
         .child(div().flex_none().child(String(names.length))))
-      .when(open, el => el.children([...names].sort().map(name => this.listItem(name.split(":")[0], t))));
+      .when(open, el => el.children([...names].sort().map(name => this.listItem(name, t))));
   }
 }
 
