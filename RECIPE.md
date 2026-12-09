@@ -1,7 +1,7 @@
 # Session
 
-Live stats for the Claude Code session in the focused tab: context, tokens, cost, time, tool
-calls, and loaded MCP servers, tools and skills.
+Live stats for the Claude Code session in the focused tab: context, 5-hour usage limit, tokens, cost,
+time, tool calls, and loaded MCP servers, tools and skills.
 
 ![Session](preview.png)
 
@@ -9,9 +9,11 @@ calls, and loaded MCP servers, tools and skills.
 
 - Header: a bar-chart icon (`session.svg`, tinted `muted`), "Session", the model as a badge, the
   last update time.
-- Sections: Context (tokens / limit, bar turns `blocked` above 60%, `ansi1` above 85%), Tokens,
-  Cost & time, Tool calls (most used first), Loaded (MCP servers; tools and skills as folds),
-  About (terminal, version, folder, session id).
+- Sections, each folding from its header: Context (tokens / limit, Claude Code's
+  percentage, bar turns `blocked` above 60%, `ansi1` above 85%), Usage limit (5-hour
+  percentage and reset time, same bar colors; Pro and Max plans only), Tokens, Cost & time,
+  Tool calls (most used first), Loaded (MCP servers, failed ones with their error code; tools
+  and skills as folds), About (terminal, version, folder, session id).
 - Without a Claude Code pane or snapshot, a hint with the status line to add.
 
 ## How it behaves
@@ -22,7 +24,7 @@ calls, and loaded MCP servers, tools and skills.
 ## Built from
 
 - `statusline.js`: Claude Code's status line. Prints nothing; writes `.snapshots/<HC_TERMINAL_ID>.json`
-  (`v: 1`) from stdin and the new transcript lines. Errors go to `.statusline.log`.
+  (`v: 2`) from stdin, including `rate_limits`, and the new transcript lines. Errors go to `.statusline.log`.
 - `main.js`: watches `.snapshots`, shows the snapshot of the focused tab's `claude-code` pane,
   deletes snapshots of closed terminals.
 - `mod.json`: `place: right, size: 340`, a 400 × 0.8 dialog, the palette entry.

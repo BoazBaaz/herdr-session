@@ -1,7 +1,8 @@
 # Session for Herdr
 
-A Herdr panel with live stats for the Claude Code session in the focused tab: context, tokens,
-cost, time, tool calls, and loaded MCP servers, tools and skills. Works with Claude Code only.
+A Herdr panel with live stats for the Claude Code session in the focused tab: context, 5-hour
+usage limit, tokens, cost, time, tool calls, and loaded MCP servers, tools and skills. Works with
+Claude Code only.
 
 ## Install
 

@@ -5,7 +5,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const VERSION = 1;
+const VERSION = 2;
 const SNAPSHOT_DIR = path.join(__dirname, ".snapshots");
 // Outside SNAPSHOT_DIR, so logging does not wake the panel.
 const ERROR_LOG = path.join(__dirname, ".statusline.log");
@@ -45,6 +45,13 @@ function applyDelta(list, added, removed) {
   return [...set];
 }
 
+// Claude Code lists a failed server as { name, errorCode, error }, a pending one as its name.
+function mcpStatus(servers) {
+  return (servers ?? []).map(s => typeof s === "string"
+    ? { name: s, error: null }
+    : { name: s?.name ?? "?", error: s?.errorCode ?? s?.error ?? null });
+}
+
 // Typed prompts and slash commands; not tool results or injected context.
 function isPrompt(entry) {
   if (entry.isMeta || entry.isCompactSummary) return false;
@@ -79,8 +86,8 @@ function readEntry(stats, cursor, entry) {
     if (attachment.type === "deferred_tools_delta") {
       stats.deferredTools = applyDelta(stats.deferredTools, attachment.addedNames, attachment.removedNames);
       stats.surfacedTools = applyDelta(stats.surfacedTools, attachment.surfacedNames, []);
-      stats.failedMcpServers = attachment.failedMcpServers ?? [];
-      stats.pendingMcpServers = attachment.pendingMcpServers ?? [];
+      stats.failedMcpServers = mcpStatus(attachment.failedMcpServers);
+      stats.pendingMcpServers = mcpStatus(attachment.pendingMcpServers);
     } else if (attachment.type === "mcp_instructions_delta") {
       stats.mcpServers = applyDelta(stats.mcpServers, attachment.addedNames, attachment.removedNames);
     } else if (attachment.type === "skill_listing") {
@@ -120,6 +127,12 @@ function contextUsed(input) {
   return usage ? (usage.input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0) : null;
 }
 
+// A subscription usage window; absent for API keys, before the first response and after it resets.
+function usageLimit(window) {
+  if (window?.used_percentage == null) return null;
+  return { percent: window.used_percentage, resetsAt: window.resets_at != null ? window.resets_at * 1000 : null };
+}
+
 function readPrevious(file, session) {
   try {
     const previous = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -150,6 +163,7 @@ function writeSnapshot(terminal, input) {
     context: {
       used: contextUsed(input),
       limit: input.context_window?.context_window_size ?? null,
+      percent: input.context_window?.used_percentage ?? null,
     },
     cost: {
       usd: cost.total_cost_usd ?? null,
@@ -157,6 +171,9 @@ function writeSnapshot(terminal, input) {
       apiMs: cost.total_api_duration_ms ?? null,
       linesAdded: cost.total_lines_added ?? 0,
       linesRemoved: cost.total_lines_removed ?? 0,
+    },
+    limits: {
+      fiveHour: usageLimit(input.rate_limits?.five_hour),
     },
     updated: Date.now(),
     stats,

@@ -5,7 +5,7 @@ import { v_flex, h_flex, Scrollbar } from "gpui-base";
 import { focused, panes, terminals, appHome, readTextFile, watchFolder, theme, props, settings, checking } from "herdr";
 import * as fs from "fs/promises";
 
-const VERSION = 1;
+const VERSION = 2;
 // This mod's folder name; a mod cannot ask for it (import.meta is empty). Renaming the folder
 // means changing this, mod.json's palette entry, and the statusLine path in Claude's settings.
 const MOD = "session";
@@ -19,6 +19,7 @@ export default class Session extends View {
     this.text = null;
     this.snapshot = null;
     this.open = {};
+    this.collapsed = {};
     if (checking()) return;
     cx.spawn(async (cx) => {
       // Watching a folder that does not exist fails: make it before the first snapshot does.
@@ -117,19 +118,24 @@ export default class Session extends View {
   sections(snapshot, t) {
     const { stats, context, cost } = snapshot, { tokens } = stats;
     const total = tokens.input + tokens.output + tokens.cacheWrite + tokens.cacheRead;
-    const ratio = context.limit && context.used != null ? Math.min(1, context.used / context.limit) : 0;
-    const barColor = ratio > 0.85 ? t.ansi1 : ratio > 0.6 ? t.blocked : t.accent;
+    // Claude Code's own percentage; worked out from the tokens when it is missing.
+    const ratio = context.percent != null ? Math.min(1, context.percent / 100)
+      : context.limit && context.used != null ? Math.min(1, context.used / context.limit) : 0;
     const tools = Object.entries(stats.toolCalls).sort((a, b) => b[1] - a[1]);
     const calls = tools.reduce((sum, [, count]) => sum + count, 0);
+    const limits = snapshot.limits ?? {};
 
     return [
-      this.section("Context", t, [
+      this.section("context", "Context", t, [
         h_flex().items_end().gap(6)
           .child(div().text_size(20).font_semibold().child(context.used == null ? "–" : tokenCount(context.used)))
           .child(div().pb(3).text_color(t.dim).child(context.limit ? `/ ${tokenCount(context.limit)} · ${Math.round(ratio * 100)}%` : "tokens")),
-        context.limit ? div().h(6).w_full().rounded(3).bg(t.raised).child(div().h_full().rounded(3).bg(barColor).w(`${(ratio * 100).toFixed(1)}%`)) : null,
+        context.limit ? this.bar(ratio, t) : null,
       ]),
-      this.section("Tokens", t, [
+      this.section("limit", "Usage limit", t, limits.fiveHour
+        ? [this.limit("5-hour", limits.fiveHour, t)]
+        : [div().text_color(t.dim).child("Not reported. Claude Code sends this for Pro and Max plans, after the first reply.")]),
+      this.section("tokens", "Tokens", t, [
         this.row("Input", tokenCount(tokens.input), t),
         this.row("Output", tokenCount(tokens.output), t),
         this.row("Cache write", tokenCount(tokens.cacheWrite), t),
@@ -139,25 +145,25 @@ export default class Session extends View {
         this.row("Prompts", String(stats.prompts), t),
         this.row("Compactions", String(stats.compactions), t),
       ]),
-      this.section("Cost & time", t, [
+      this.section("cost", "Cost & time", t, [
         this.row("Cost (API rates)", cost.usd != null ? `$${cost.usd.toFixed(2)}` : "–", t),
         this.row("Session time", duration(cost.sessionMs), t),
         this.row("API time", duration(cost.apiMs), t),
         this.row("Lines", `+${cost.linesAdded} −${cost.linesRemoved}`, t),
       ]),
-      this.section(`Tool calls · ${calls}`, t, tools.length
+      this.section("tools", `Tool calls · ${calls}`, t, tools.length
         ? tools.map(([name, count]) => this.row(name, String(count), t))
         : [div().text_color(t.dim).child("None yet")]),
-      this.section("Loaded", t, [
+      this.section("loaded", "Loaded", t, [
         this.row("MCP servers", String(stats.mcpServers.length), t),
         ...stats.mcpServers.map(name => this.listItem(name, t)),
-        ...stats.failedMcpServers.map(name => this.listItem(`${name} (failed)`, t, t.ansi1)),
-        ...stats.pendingMcpServers.map(name => this.listItem(`${name} (pending)`, t, t.blocked)),
+        ...stats.failedMcpServers.map(s => this.listItem(`${s.name} (failed${s.error ? `: ${s.error}` : ""})`, t, t.ansi1)),
+        ...stats.pendingMcpServers.map(s => this.listItem(`${s.name} (pending)`, t, t.blocked)),
         this.foldRow("deferred", "Deferred tools", stats.deferredTools, t),
         this.foldRow("surfaced", "Schemas loaded", stats.surfacedTools, t),
         this.foldRow("skills", "Skills", stats.skills, t),
       ]),
-      this.section("About", t, [
+      this.section("about", "About", t, [
         this.row("Terminal", snapshot.terminal, t),
         this.row("Claude Code", snapshot.version ?? "–", t),
         this.row("Output style", snapshot.outputStyle ?? "–", t),
@@ -167,10 +173,34 @@ export default class Session extends View {
     ];
   }
 
-  section(title, t, children) {
+  // A header that folds its rows; every section starts open.
+  section(id, title, t, children) {
+    const open = !this.collapsed[id];
     return v_flex().gap(4).pt(4)
-      .child(div().text_size(11).font_medium().text_color(t.muted).pb(2).border_b(1).border_color(t.border).child(title))
-      .children(children.filter(Boolean));
+      .child(h_flex().id(`section-${id}`).gap(4).items_center().pb(2).border_b(1).border_color(t.border)
+        .text_size(11).font_medium().text_color(t.muted).cursor_pointer().hover(s => s.text_color(t.foreground))
+        .on_click((_e, cx) => { this.collapsed[id] = open; cx.notify(); })
+        .child(div().w(10).text_color(t.dim).child(open ? "▾" : "▸"))
+        .child(div().flex_1().min_w(0).truncate().child(title)))
+      .when(open, el => el.children(children.filter(Boolean)));
+  }
+
+  bar(ratio, t) {
+    const color = ratio > 0.85 ? t.ansi1 : ratio > 0.6 ? t.blocked : t.accent;
+    return div().h(6).w_full().rounded(3).bg(t.raised).child(div().h_full().rounded(3).bg(color).w(`${(Math.min(1, ratio) * 100).toFixed(1)}%`));
+  }
+
+  // A window past its reset time is shown as empty: the snapshot is from before the reset.
+  limit(label, window, t) {
+    const reset = window.resetsAt != null && window.resetsAt <= Date.now();
+    const percent = reset ? 0 : window.percent;
+    const when = window.resetsAt == null ? "" : reset ? "reset" : `resets ${timeOfDay(window.resetsAt)}`;
+    return v_flex().gap(3)
+      .child(h_flex().h(20).gap(8).items_center()
+        .child(div().flex_none().text_color(t.muted).child(label))
+        .child(div().flex_1().min_w(0).truncate().text_size(11).text_color(t.dim).child(when))
+        .child(div().flex_none().font_semibold().child(`${Math.round(percent)}%`)))
+      .child(this.bar(percent / 100, t));
   }
 
   row(label, value, t, strong = false) {
@@ -199,6 +229,11 @@ function tokenCount(n) {
   if (n >= 1e6) return `${(n / 1e6).toFixed(2)}M`;
   if (n >= 1e4) return `${(n / 1e3).toFixed(1)}k`;
   return n.toLocaleString();
+}
+
+function timeOfDay(ms) {
+  const date = new Date(ms);
+  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 }
 
 function duration(ms) {
