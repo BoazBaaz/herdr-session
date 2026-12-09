@@ -31,7 +31,8 @@ Top to bottom, in the theme's colors, 13px text:
 - Of the tab's Claude Code panes, focused first, it shows the first that has a snapshot.
 - Updates when Claude Code redraws its status line (after each reply), and when focus moves.
 - Clicking a fold row opens or closes its list. Agent statuses are not shown.
-- The command palette's **Claude session stats** opens it as a 400px dialog, 80% of the window high.
+- On install, Herdr docks it as a 340px column on the right of the shown layout. The command
+  palette's **Claude session stats** also opens it as a 400px dialog, 80% of the window high.
 
 ## Built from
 
@@ -46,7 +47,8 @@ Top to bottom, in the theme's colors, 13px text:
   terminals that are gone (`fs.readdir`, `fs.unlink`), skipped while that list is empty;
   `appHome()` for paths, `settings().font_family` for the hint, `theme()`, `props().bare`,
   `checking()`; `Scrollbar.vertical` from gpui-base.
-- **`mod.json`**: `place: none`, a dialog overlay (400 × 0.8) and the palette entry `mod.open {name: "session"}`.
+- **`mod.json`**: `place: right, size: 340` (Herdr docks it there the first time it sees the
+  folder), a dialog overlay (400 × 0.8) and the palette entry `mod.open {name: "session"}`.
 - **Snapshot contract**, `v: 1`: `terminal, session, cwd, model, version, outputStyle,
   context {used, limit}, cost {usd, sessionMs, apiMs, linesAdded, linesRemoved}, updated,
   stats {requests, prompts, compactions, tokens {input, output, cacheWrite, cacheRead},
@@ -56,9 +58,17 @@ Top to bottom, in the theme's colors, 13px text:
 
 ## Watch out
 
-- Assumes Node on the PATH and Claude Code with status line support. It replaces any status line
-  the person had. To install: copy `mods/session/` to `~/.config/herdr-app/mods/` and add the
-  statusLine line above with their home path.
+- Assumes Node on the PATH and Claude Code with status line support. Installing is four steps,
+  all of them needed:
+  1. Copy `mods/session/` to `~/.config/herdr-app/mods/` (on a name clash, rename as below).
+  2. `herdr-app check` it.
+  3. In `~/.claude/settings.json`, set `statusLine` to
+     `{ "type": "command", "command": "node \"<absolute mod folder>/statusline.js\"" }`, forward
+     slashes. It replaces the person's status line: if one is set, show it and ask first.
+  4. Make sure the panel is in the shown layout. Herdr docks it on the right by itself the first
+     time it sees the folder; if `layout()` has no block with `mod: "session"` (or the renamed
+     name), add `{ "type": "block", "content": { "mod": "session" }, "size": { "px": 340 } }` to the
+     root row of a personal layout (clone a shipped one with `layout.clone` first).
 - Snapshots must stay in a hidden folder: saving any other file under `mods/` reloads the mod.
 - Renaming the folder (a name clash on import): change `MOD` in `main.js`, `args.name` in
   `mod.json`, and the statusLine path. Otherwise the script writes to the new folder while the

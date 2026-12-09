@@ -3,14 +3,12 @@
 A Herdr panel with live stats for the Claude Code session in the focused tab: context use,
 tokens, cost and time, tool calls, and the MCP servers, tools and skills it has loaded.
 
-![Session](preview.png)
-
 ## Install with your agent
 
 Paste this into Claude Code (or another coding agent) running in Herdr:
 
 ```text
-Install the Herdr mod from https://github.com/BoazBaaz/herdr-session: read its RECIPE.md and every file first, copy mods/session/ into ~/.config/herdr-app/mods/ (rename it as RECIPE.md describes if "session" is taken), run herdr-app check on it, then set Claude Code's statusLine in ~/.claude/settings.json to {"type": "command", "command": "node \"<absolute path to that folder>/statusline.js\""} using forward slashes; if a statusLine already exists, show it to me and ask before replacing it.
+Install the Herdr mod github.com/BoazBaaz/herdr-session as its RECIPE.md says.
 ```
 
 ## Install by hand
@@ -42,9 +40,8 @@ set, the panel shows the exact line to add.
 
 ## Use
 
-Open **Claude session stats** from the command palette, or add the panel to a layout:
-`{ "type": "block", "content": { "mod": "session", "props": { "bare": true } } }`.
-Stats appear after Claude Code's next reply.
+Herdr docks the panel on the right when it first sees the mod. It also opens from the command
+palette: **Claude session stats**. Stats appear after Claude Code's next reply.
 
 ## Needs
 
