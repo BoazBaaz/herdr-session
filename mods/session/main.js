@@ -1,6 +1,6 @@
 // Stats for the Claude Code session in the focused tab. statusline.js, run as Claude Code's
 // status line, writes one snapshot per Herdr terminal into .snapshots/ in this mod's folder.
-import { View, div } from "gpui-kit";
+import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, Scrollbar } from "gpui-base";
 import { focused, panes, terminals, appHome, readTextFile, watchFolder, theme, props, settings, checking } from "herdr";
 import * as fs from "fs/promises";
@@ -94,6 +94,7 @@ export default class Session extends View {
       .child(h_flex().h(bare ? 32 : 42).flex_none().px(14).gap(8).items_center()
         .when(bare, el => el.text_size(12.5))
         .when(!bare, el => el.border_b(1).border_color(t.border))
+        .child(svg(`mods/${MOD}/session.svg`).size(bare ? 13 : 14).flex_none().text_color(t.muted))
         .child((bare ? div().font_medium() : div().font_semibold()).child("Session"))
         .when(Boolean(snapshot?.model), el => el.child(div().px(5).py(1).rounded(4).border_1().border_color(t.border).text_size(10).text_color(t.muted).child(snapshot.model)))
         .child(div().flex_1())

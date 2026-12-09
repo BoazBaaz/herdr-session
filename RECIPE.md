@@ -7,7 +7,8 @@ calls, and loaded MCP servers, tools and skills.
 
 ## What you see
 
-- Header: "Session", the model as a badge, the last update time.
+- Header: a bar-chart icon (`session.svg`, tinted `muted`), "Session", the model as a badge, the
+  last update time.
 - Sections: Context (tokens / limit, bar turns `blocked` above 60%, `ansi1` above 85%), Tokens,
   Cost & time, Tool calls (most used first), Loaded (MCP servers; tools and skills as folds),
   About (terminal, version, folder, session id).
