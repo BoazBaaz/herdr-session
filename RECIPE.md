@@ -28,17 +28,22 @@ calls, and loaded MCP servers, tools and skills.
 
 ## Watch out
 
-- Supported: Windows and Claude Code only. On another OS, or as another agent, stop and tell the
-  person.
+- Claude Code only: the snapshot comes from its status line and transcript. As another agent,
+  stop and tell the person. Needs Node on the PATH.
+- `statusline.js` reads Claude Code's transcript (`transcript_path` from its status line input),
+  outside the mod's folder. The mod runs no programs and makes no network calls.
 - Install:
-  1. Copy the mod in with the README's three PowerShell commands (they also update an install in
-     place; if `mods/session` is a different mod, rename as below instead). Keep `| Out-Host`:
-     `herdr-app` is a GUI program, so without it PowerShell neither waits nor shows the result.
+  1. Copy `mods/session/` into `~/.config/herdr-app/mods/` (the README's clone and copy
+     commands). Copying over an earlier install of this mod is an update, not a name clash. If
+     `mods/session` is a different mod, rename as below. On Windows, keep `| Out-Host` after
+     `herdr-app check`: `herdr-app` is a GUI program, so without it PowerShell neither waits nor
+     shows the result.
   2. Set `statusLine` in `~/.claude/settings.json` to
-     `{ "type": "command", "command": "node \"<mod folder>/statusline.js\"" }` (forward slashes;
-     ask first if one is set).
+     `{ "type": "command", "command": "node \"<mod folder>/statusline.js\"" }` with the full path
+     (forward slashes on Windows too). Ask first if one is set.
 - Renaming the folder: also change `MOD` in `main.js`, `args.name` in `mod.json` and the
   statusLine path.
+- Don't symlink the folder: Herdr loads a linked mod but never reloads it.
 - Snapshots stay in the hidden `.snapshots/`; another file there would reload the mod.
 
 ## Done when

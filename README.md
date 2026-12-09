@@ -1,34 +1,52 @@
 # Session for Herdr
 
-A Herdr panel with live stats for the Claude Code session in the focused tab.
+A Herdr panel with live stats for the Claude Code session in the focused tab: context, tokens,
+cost, time, tool calls, and loaded MCP servers, tools and skills. Works with Claude Code only.
 
-Supports Windows and Claude Code only.
+![Session](preview.png)
 
 ## Install
 
-Paste this into Claude Code running in Herdr:
+Ask Claude Code running in Herdr: *"add the Herdr mod at github.com/BoazBaaz/herdr-session"*.
+It reads [RECIPE.md](RECIPE.md), copies `mods/session/` into `~/.config/herdr-app/mods/`, sets
+the status line and checks it.
 
-```text
-Read ~/.config/herdr-app/AGENTS.md, then add this mod, doing every install step in its RECIPE.md: https://github.com/BoazBaaz/herdr-session
+Or by hand. On macOS or Linux:
+
+```sh
+git clone https://github.com/BoazBaaz/herdr-session
+cp -R herdr-session/mods/session ~/.config/herdr-app/mods/
+herdr-app check ~/.config/herdr-app/mods/session
 ```
 
-Or by hand, in PowerShell:
+On Windows, in PowerShell:
 
 ```powershell
-Remove-Item -Recurse -Force $env:TEMP\herdr-session -ErrorAction Ignore; git clone --depth 1 https://github.com/BoazBaaz/herdr-session $env:TEMP\herdr-session
-Copy-Item -Recurse -Force $env:TEMP\herdr-session\mods\session $HOME\.config\herdr-app\mods\
-Remove-Item -Recurse -Force $env:TEMP\herdr-session; herdr-app check $HOME\.config\herdr-app\mods\session | Out-Host
+git clone https://github.com/BoazBaaz/herdr-session
+Copy-Item -Recurse herdr-session\mods\session $HOME\.config\herdr-app\mods\
+herdr-app check $HOME\.config\herdr-app\mods\session | Out-Host
 ```
 
-Then add this to `~/.claude/settings.json` with your own user name, in forward slashes:
+Then point Claude Code's status line at the mod in `~/.claude/settings.json`, with the full path
+to your home folder (forward slashes on Windows too):
 
 ```json
-"statusLine": { "type": "command", "command": "node \"C:/Users/you/.config/herdr-app/mods/session/statusline.js\"" }
+"statusLine": { "type": "command", "command": "node \"/home/you/.config/herdr-app/mods/session/statusline.js\"" }
 ```
 
 Needs Node on the PATH.
 
+### Updating
+
+`git pull` in the clone, then run the copy and check commands again; on Windows add `-Force` to
+`Copy-Item`, which otherwise reports that `session` already exists. Herdr reloads the panel in
+place. Don't symlink the folder: Herdr loads a linked mod but never reloads it.
+
 ## Uninstall
 
-Close Herdr (it keeps the folder open), then delete `~/.config/herdr-app/mods/session/` and the
-`statusLine` entry.
+Delete `~/.config/herdr-app/mods/session/` and the `statusLine` entry. On Windows, close Herdr
+first: it keeps the folder open.
+
+## License
+
+[MIT](LICENSE).

@@ -1,4 +1,6 @@
-.snapshots/
-.statusline.log
+# Written by Herdr into every mod folder.
 gpui-kit.d.ts
 jsconfig.json
+# Written by the mod while it runs.
+.snapshots/
+.statusline.log
