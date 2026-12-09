@@ -28,13 +28,15 @@ calls, and loaded MCP servers, tools and skills.
 
 ## Watch out
 
+- Supported: Windows and Claude Code only. On another OS, or as another agent, stop and tell the
+  person.
 - Install:
-  1. Copy and check, one command:
-     - macOS / Linux: `git clone --depth 1 https://github.com/BoazBaaz/herdr-session /tmp/herdr-session && cp -r /tmp/herdr-session/mods/session ~/.config/herdr-app/mods/ && herdr-app check ~/.config/herdr-app/mods/session`
-     - Windows: `git clone --depth 1 https://github.com/BoazBaaz/herdr-session $env:TEMP\herdr-session; Copy-Item -Recurse $env:TEMP\herdr-session\mods\session $HOME\.config\herdr-app\mods\; herdr-app check $HOME\.config\herdr-app\mods\session`
-  2. If you are Claude Code, set `statusLine` in `~/.claude/settings.json` to
+  1. Copy the mod in with the README's three PowerShell commands (they also update an install in
+     place; if `mods/session` is a different mod, rename as below instead). Keep `| Out-Host`:
+     `herdr-app` is a GUI program, so without it PowerShell neither waits nor shows the result.
+  2. Set `statusLine` in `~/.claude/settings.json` to
      `{ "type": "command", "command": "node \"<mod folder>/statusline.js\"" }` (forward slashes;
-     ask first if one is set). Other agents: tell the person to add it to Claude Code.
+     ask first if one is set).
 - Renaming the folder: also change `MOD` in `main.js`, `args.name` in `mod.json` and the
   statusLine path.
 - Snapshots stay in the hidden `.snapshots/`; another file there would reload the mod.
