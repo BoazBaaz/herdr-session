@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "title": "Session",
+  "overlay": { "kind": "dialog", "width": 400, "height": 0.8 },
+  "palette": [{ "title": "Claude session stats", "command": "mod.open", "args": { "name": "session" }, "words": "claude tokens context cost" }]
+}

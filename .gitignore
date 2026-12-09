@@ -1,0 +1,4 @@
+.snapshots/
+.statusline.log
+gpui-kit.d.ts
+jsconfig.json
