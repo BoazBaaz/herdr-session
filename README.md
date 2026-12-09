@@ -15,7 +15,7 @@ Read ~/.config/herdr-app/AGENTS.md, then add this mod, doing every install step 
 Or by hand, in PowerShell:
 
 ```powershell
-git clone --depth 1 https://github.com/BoazBaaz/herdr-session $env:TEMP\herdr-session
+Remove-Item -Recurse -Force $env:TEMP\herdr-session -ErrorAction Ignore; git clone --depth 1 https://github.com/BoazBaaz/herdr-session $env:TEMP\herdr-session
 Copy-Item -Recurse -Force $env:TEMP\herdr-session\mods\session $HOME\.config\herdr-app\mods\
 Remove-Item -Recurse -Force $env:TEMP\herdr-session; herdr-app check $HOME\.config\herdr-app\mods\session | Out-Host
 ```
