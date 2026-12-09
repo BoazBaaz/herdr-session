@@ -7,7 +7,12 @@ cost, time, tool calls, and loaded MCP servers, tools and skills. Works with Cla
 
 ## Install
 
-Ask Claude Code running in Herdr: *"add the Herdr mod at github.com/BoazBaaz/herdr-session"*.
+Paste this into Claude Code running in Herdr:
+
+```text
+Read ~/.config/herdr-app/AGENTS.md, then add this mod: https://github.com/BoazBaaz/herdr-session
+```
+
 It reads [RECIPE.md](RECIPE.md), copies `mods/session/` into `~/.config/herdr-app/mods/`, sets
 the status line and checks it.
 
